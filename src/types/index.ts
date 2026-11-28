@@ -13,9 +13,10 @@ export interface Jugador {
   _id: string;
   nickname: string;
   name: string;
+  age: number;
   position: string;
-  mmr: number;
-  team?: { name: string } | string | null;
+  hero: string;
+  team: { name: string } | null;
 }
 
 export interface RespuestaJugadores {
