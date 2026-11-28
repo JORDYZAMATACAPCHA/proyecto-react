@@ -3,8 +3,10 @@ import Login from './pages/Login';
 import Inicio from './pages/Inicio';
 import Perfil from './pages/Perfil';
 import NotFound from './pages/NotFound';
+import Jugadores from './pages/Jugadores';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
+
 function App() {
   return (
     <Routes>
@@ -13,6 +15,7 @@ function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Inicio />} />
           <Route path="/perfil" element={<Perfil />} />
+          <Route path="/jugadores" element={<Jugadores />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFound />} />
