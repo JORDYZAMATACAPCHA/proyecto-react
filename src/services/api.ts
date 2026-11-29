@@ -11,10 +11,20 @@ export async function api(ruta: string, opciones: RequestInit = {}) {
     },
   });
 
+  if (respuesta.status === 204) {
+    return null;
+  }
+
   const datos = await respuesta.json();
 
   if (!respuesta.ok) {
-    throw new Error(datos.message || 'Error en la peticion');
+    let mensaje = datos.message || 'Error en la peticion';
+
+    if (datos.details) {
+      mensaje = mensaje + ': ' + datos.details.join(', ');
+    }
+
+    throw new Error(mensaje);
   }
 
   return datos;

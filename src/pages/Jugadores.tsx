@@ -1,6 +1,7 @@
 import { useGet } from '../hooks/useGet';
 import type { RespuestaJugadores } from '../types';
 import { Titulo, Tabla } from '../styles/Jugadores.styles';
+import { Link } from 'react-router-dom';
 
 function Jugadores() {
     const { datos, cargando, error } = useGet<RespuestaJugadores>('/players');
@@ -19,6 +20,7 @@ function Jugadores() {
             <p>
                 Mostrando {datos?.results.length} de {datos?.count} jugadores
             </p>
+            <Link to="/jugadores/nuevo">Nuevo jugador</Link>
             <Tabla cellPadding={8}>
                 <thead>
                     <tr>

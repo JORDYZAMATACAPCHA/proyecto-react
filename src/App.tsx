@@ -4,6 +4,7 @@ import Inicio from './pages/Inicio';
 import Perfil from './pages/Perfil';
 import NotFound from './pages/NotFound';
 import Jugadores from './pages/Jugadores';
+import JugadorFormulario from './pages/JugadorFormulario';
 import Equipos from './pages/Equipos';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
@@ -17,6 +18,7 @@ function App() {
           <Route path="/" element={<Inicio />} />
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/jugadores" element={<Jugadores />} />
+          <Route path="/jugadores/nuevo" element={<JugadorFormulario />} />
           <Route path="/equipos" element={<Equipos />} />
         </Route>
       </Route>
