@@ -23,3 +23,16 @@ export interface RespuestaJugadores {
   count: number;
   results: Jugador[];
 }
+
+export interface Equipo {
+  _id: string;
+  name: string;
+  country: string;
+  region: string;
+  foundedYear: number;
+}
+
+export interface RespuestaEquipos {
+  count: number;
+  results: Equipo[];
+}
