@@ -16,12 +16,16 @@ export interface Jugador {
   age: number;
   position: string;
   hero: string;
-  team: { name: string } | null;
+  team: { _id: string; name: string } | null;
 }
 
 export interface RespuestaJugadores {
   count: number;
   results: Jugador[];
+}
+
+export interface RespuestaJugador {
+  data: Jugador;
 }
 
 export interface Equipo {

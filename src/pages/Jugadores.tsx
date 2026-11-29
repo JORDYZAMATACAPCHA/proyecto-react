@@ -30,6 +30,7 @@ function Jugadores() {
                         <th>Posición</th>
                         <th>Héroe</th>
                         <th>Equipo</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -41,6 +42,9 @@ function Jugadores() {
                             <td>{jugador.position}</td>
                             <td>{jugador.hero}</td>
                             <td>{jugador.team?.name}</td>
+                            <td>
+                                <Link to={'/jugadores/editar/' + jugador._id}>Editar</Link>
+                            </td>
                         </tr>
                     ))}
                 </tbody>

@@ -19,6 +19,7 @@ function App() {
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/jugadores" element={<Jugadores />} />
           <Route path="/jugadores/nuevo" element={<JugadorFormulario />} />
+          <Route path="/jugadores/editar/:id" element={<JugadorFormulario />} />
           <Route path="/equipos" element={<Equipos />} />
         </Route>
       </Route>
