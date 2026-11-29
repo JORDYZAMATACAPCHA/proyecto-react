@@ -27,9 +27,11 @@ export interface RespuestaJugadores {
 export interface Equipo {
   _id: string;
   name: string;
-  country: string;
   region: string;
+  country: string;
   foundedYear: number;
+  totalEarnings: number;
+  isActive: boolean;
 }
 
 export interface RespuestaEquipos {

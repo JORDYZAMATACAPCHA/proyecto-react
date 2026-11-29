@@ -26,6 +26,8 @@ function Equipos() {
             <th>País</th>
             <th>Región</th>
             <th>Año de fundación</th>
+            <th>Ganancias totales</th>
+            <th>Estado</th>
           </tr>
         </thead>
         <tbody>
@@ -35,6 +37,8 @@ function Equipos() {
               <td>{equipo.country}</td>
               <td>{equipo.region}</td>
               <td>{equipo.foundedYear}</td>
+              <td>${equipo.totalEarnings.toLocaleString()}</td>
+              <td>{equipo.isActive ? 'Activo' : 'Inactivo'}</td>
             </tr>
           ))}
         </tbody>
