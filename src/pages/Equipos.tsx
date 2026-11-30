@@ -1,13 +1,23 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGet } from '../hooks/useGet';
-import type { RespuestaEquipos, Equipo } from '../types';
-import { Titulo, Tabla, BotonEliminar, MensajeError } from '../styles/Equipos.styles';
+import { useDebounce } from '../hooks/useDebounce';
 import { api } from '../services/api';
+import type { RespuestaEquipos, Equipo } from '../types';
+import { Titulo, Buscador, Tabla, BotonEliminar, MensajeError } from '../styles/Equipos.styles';
 
 function Equipos() {
-    const { datos, cargando, error, recargar } = useGet<RespuestaEquipos>('/teams');
     const [errorBorrar, setErrorBorrar] = useState('');
+    const [busqueda, setBusqueda] = useState('');
+
+    const textoBuscado = useDebounce(busqueda, 400);
+
+    let ruta = '/teams';
+    if (textoBuscado !== '') {
+        ruta = '/teams?q=' + encodeURIComponent(textoBuscado);
+    }
+
+    const { datos, cargando, error, recargar } = useGet<RespuestaEquipos>(ruta);
 
     async function eliminar(equipo: Equipo) {
         const seguro = window.confirm(
@@ -30,22 +40,23 @@ function Equipos() {
         }
     }
 
-    if (cargando) {
-        return <p>Cargando equipos...</p>;
-    }
-
-    if (error !== '') {
-        return <p>{error}</p>;
-    }
-
     return (
         <div>
             <Titulo>Equipos</Titulo>
+            <Buscador
+                placeholder="Buscar equipos..."
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+            />
             <p>
                 Mostrando {datos?.results.length} de {datos?.count} equipos
             </p>
             <Link to="/equipos/nuevo">Nuevo equipo</Link>
             {errorBorrar !== '' && <MensajeError>{errorBorrar}</MensajeError>}
+
+            {cargando && <p>Cargando equipos...</p>}
+            {error !== '' && <MensajeError>{error}</MensajeError>}
+            {!cargando && datos?.count === 0 && <p>No se encontraron equipos</p>}
 
             <Tabla cellPadding={8}>
                 <thead>
@@ -69,7 +80,7 @@ function Equipos() {
                                 <BotonEliminar onClick={() => eliminar(equipo)}>
                                     Eliminar
                                 </BotonEliminar>
-                            </td>  
+                            </td>
                         </tr>
                     ))}
                 </tbody>
