@@ -39,3 +39,8 @@ export const TextoError = styled.p`
   color: ${(props) => props.theme.colors.error};
   margin: 0;
 `;
+
+export const Buscador = styled.input`
+  padding: ${(props) => props.theme.spacing.small};
+  margin-right: ${(props) => props.theme.spacing.medium};
+`;

@@ -20,3 +20,8 @@ export const BotonEliminar = styled.button`
 export const MensajeError = styled.p`
   color: ${(props) => props.theme.colors.error};
 `;
+
+export const Buscador = styled.input`
+  padding: ${(props) => props.theme.spacing.small};
+  margin-right: ${(props) => props.theme.spacing.medium};
+`;
