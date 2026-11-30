@@ -8,13 +8,26 @@ export function useGet<T>(ruta: string) {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    const controlador = new AbortController();
+
     setCargando(true);
     setError('');
 
-    api(ruta)
+    api(ruta, { signal: controlador.signal })
       .then((respuesta) => setDatos(respuesta))
-      .catch((err) => setError(err.message))
-      .finally(() => setCargando(false));
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+        setError(err.message);
+        }
+      })
+      .finally(() => {
+        if (!controlador.signal.aborted) {
+          setCargando(false);
+        }
+      });
+
+    return () => controlador.abort();
+    
   }, [ruta, version]);
 
   function recargar() {
