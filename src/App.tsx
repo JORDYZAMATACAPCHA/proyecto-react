@@ -6,6 +6,7 @@ import NotFound from './pages/NotFound';
 import Jugadores from './pages/Jugadores';
 import JugadorFormulario from './pages/JugadorFormulario';
 import Equipos from './pages/Equipos';
+import EquipoFormulario from './pages/EquipoFormulario';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 
@@ -21,6 +22,8 @@ function App() {
           <Route path="/jugadores/nuevo" element={<JugadorFormulario />} />
           <Route path="/jugadores/editar/:id" element={<JugadorFormulario />} />
           <Route path="/equipos" element={<Equipos />} />
+          <Route path="/equipos/nuevo" element={<EquipoFormulario />} />
+          <Route path="/equipos/editar/:id" element={<EquipoFormulario />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFound />} />

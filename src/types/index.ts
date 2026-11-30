@@ -42,3 +42,7 @@ export interface RespuestaEquipos {
   count: number;
   results: Equipo[];
 }
+
+export interface RespuestaEquipo {
+  data: Equipo;
+}
