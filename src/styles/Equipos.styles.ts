@@ -9,3 +9,14 @@ export const Tabla = styled.table`
   background: ${(props) => props.theme.colors.card};
   text-align: left;
 `;
+
+export const BotonEliminar = styled.button`
+  padding: ${(props) => props.theme.spacing.small};
+  background: ${(props) => props.theme.colors.primary};
+  color: ${(props) => props.theme.colors.white};
+  border: none;
+`;
+
+export const MensajeError = styled.p`
+  color: ${(props) => props.theme.colors.error};
+`;

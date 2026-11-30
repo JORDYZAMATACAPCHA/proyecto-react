@@ -34,8 +34,6 @@ export interface Equipo {
   region: string;
   country: string;
   foundedYear: number;
-  totalEarnings: number;
-  isActive: boolean;
 }
 
 export interface RespuestaEquipos {
