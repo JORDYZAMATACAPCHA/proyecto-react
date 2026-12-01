@@ -48,10 +48,11 @@ function Equipos() {
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
             />
+            <Link to="/equipos/nuevo">Nuevo equipo</Link>
+
             <p>
                 Mostrando {datos?.results.length} de {datos?.count} equipos
             </p>
-            <Link to="/equipos/nuevo">Nuevo equipo</Link>
             {errorBorrar !== '' && <MensajeError>{errorBorrar}</MensajeError>}
 
             {cargando && <p>Cargando equipos...</p>}

@@ -44,3 +44,20 @@ export interface RespuestaEquipos {
 export interface RespuestaEquipo {
   data: Equipo;
 }
+
+export interface Usuario {
+  _id: string;
+  nombre: string;
+  username: string;
+  email: string;
+  role: string;
+}
+
+export interface RespuestaUsuarios {
+  count: number;
+  results: Usuario[];
+}
+
+export interface RespuestaUsuario {
+  data: Usuario;
+}

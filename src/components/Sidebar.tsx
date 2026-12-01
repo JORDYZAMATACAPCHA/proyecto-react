@@ -5,6 +5,7 @@ function Sidebar() {
     <Lateral>
       <Enlace to="/jugadores">Jugadores</Enlace>
       <Enlace to="/equipos">Equipos</Enlace>
+      <Enlace to="/usuarios">Usuarios</Enlace>
     </Lateral>
   );
 }

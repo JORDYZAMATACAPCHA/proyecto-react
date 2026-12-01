@@ -7,6 +7,8 @@ import Jugadores from './pages/Jugadores';
 import JugadorFormulario from './pages/JugadorFormulario';
 import Equipos from './pages/Equipos';
 import EquipoFormulario from './pages/EquipoFormulario';
+import Usuarios from './pages/Usuarios';
+import UsuarioFormulario from './pages/UsuarioFormulario';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 
@@ -24,6 +26,9 @@ function App() {
           <Route path="/equipos" element={<Equipos />} />
           <Route path="/equipos/nuevo" element={<EquipoFormulario />} />
           <Route path="/equipos/editar/:id" element={<EquipoFormulario />} />
+          <Route path="/usuarios" element={<Usuarios />} />
+          <Route path="/usuarios/nuevo" element={<UsuarioFormulario />} />
+          <Route path="/usuarios/editar/:id" element={<UsuarioFormulario />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFound />} />
