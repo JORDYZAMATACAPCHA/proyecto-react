@@ -31,7 +31,3 @@ export const TextoError = styled.p`
   color: ${(props) => props.theme.colors.error};
   margin: 0;
 `;
-
-export const TextoListo = styled.p`
-  margin: 0;
-`;

@@ -7,6 +7,7 @@ interface Usuario {
 
 interface AuthContextType {
   usuario: Usuario | null;
+  autenticado: boolean;
   cargando: boolean;
   iniciarSesion: (token: string) => void;
   cerrarSesion: () => void;
@@ -53,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ usuario, cargando, iniciarSesion, cerrarSesion }}>
+    <AuthContext.Provider value={{ usuario, autenticado: usuario !== null, cargando, iniciarSesion, cerrarSesion }}>
       {children}
     </AuthContext.Provider>
   );

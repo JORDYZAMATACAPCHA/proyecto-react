@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import { NavLink } from 'react-router-dom';
 
 export const Lateral = styled.nav`
+  border-right: 1px solid ${(props) => props.theme.colors.secundary};
   background: ${(props) => props.theme.colors.card};
   width: 200px;
   height: 100vh;
