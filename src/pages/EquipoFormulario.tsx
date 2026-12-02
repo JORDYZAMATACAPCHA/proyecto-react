@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
+import { useEnviar } from '../hooks/useEnviar';
 import type { RespuestaEquipo } from '../types';
 import {
   Titulo,
@@ -32,7 +33,7 @@ function EquipoFormulario() {
   const [country, setCountry] = useState('');
   const [foundedYear, setFoundedYear] = useState('');
   const [error, setError] = useState('');
-  const [enviando, setEnviando] = useState(false);
+  const { enviar: guardar, enviando, error: errorEnvio } = useEnviar();
   const [cargando, setCargando] = useState(false);
 
   useEffect(() => {
@@ -40,9 +41,11 @@ function EquipoFormulario() {
       return;
     }
 
+    const controlador = new AbortController();
+
     setCargando(true);
 
-    api('/teams/' + id)
+    api('/teams/' + id, { signal: controlador.signal })
       .then((respuesta: RespuestaEquipo) => {
         const equipo = respuesta.data;
         setName(equipo.name);
@@ -50,8 +53,18 @@ function EquipoFormulario() {
         setCountry(equipo.country || '');
         setFoundedYear(String(equipo.foundedYear || ''));
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setCargando(false));
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          setError(err.message);
+        }
+      })
+      .finally(() => {
+        if (!controlador.signal.aborted) {
+          setCargando(false);
+        }
+      });
+
+    return () => controlador.abort();
   }, [id]);
 
   async function enviar(e: FormEvent) {
@@ -62,34 +75,21 @@ function EquipoFormulario() {
       return;
     }
 
-    if (enviando) {
-      return;
-    }
-
-    setEnviando(true);
     setError('');
 
-    try {
-      const cuerpo = JSON.stringify({
-        name,
-        region,
-        country,
-        foundedYear: Number(foundedYear),
-      });
+    const cuerpo = {
+      name,
+      region,
+      country,
+      foundedYear: Number(foundedYear),
+    };
 
-      if (id) {
-        await api('/teams/' + id, { method: 'PUT', body: cuerpo });
-      } else {
-        await api('/teams', { method: 'POST', body: cuerpo });
-      }
+    const correcto = id
+      ? await guardar('/teams/' + id, 'PUT', cuerpo)
+      : await guardar('/teams', 'POST', cuerpo);
 
+    if (correcto) {
       navigate('/equipos');
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-    } finally {
-      setEnviando(false);
     }
   }
 
@@ -128,7 +128,9 @@ function EquipoFormulario() {
             onChange={(e) => setFoundedYear(e.target.value)}
           />
         </Etiqueta>
-        {error !== '' && <TextoError>{error}</TextoError>}
+        {(error !== '' || errorEnvio !== '') && (
+          <TextoError>{error || errorEnvio}</TextoError>
+        )}
         <Boton type="submit" disabled={enviando}>
           {enviando ? 'Guardando...' : 'Guardar'}
         </Boton>

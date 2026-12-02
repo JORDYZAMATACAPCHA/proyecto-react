@@ -21,6 +21,12 @@ function leerUsuario(): Usuario | null {
   try {
     const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const datos = JSON.parse(atob(payload));
+
+    if (datos.exp && datos.exp * 1000 < Date.now()) {
+      localStorage.removeItem('token');
+      return null;
+    }
+
     return { username: datos.username, role: datos.role };
   } catch {
     return null;

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useGet } from '../hooks/useGet';
 import { useDebounce } from '../hooks/useDebounce';
-import { api } from '../services/api';
+import { useEnviar } from '../hooks/useEnviar';
 import type { RespuestaUsuarios, Usuario } from '../types';
 import {
   Titulo,
@@ -16,7 +16,7 @@ import {
 function Usuarios() {
   const sesion = useAuth();
   const [busqueda, setBusqueda] = useState('');
-  const [errorBorrar, setErrorBorrar] = useState('');
+  const { enviar, error: errorBorrar } = useEnviar();
   const textoBuscado = useDebounce(busqueda, 400);
 
   let ruta = '/users';
@@ -35,15 +35,10 @@ function Usuarios() {
       return;
     }
 
-    setErrorBorrar('');
+    const correcto = await enviar('/users/' + usuario._id, 'DELETE');
 
-    try {
-      await api('/users/' + usuario._id, { method: 'DELETE' });
+    if (correcto) {
       recargar();
-    } catch (err) {
-      if (err instanceof Error) {
-        setErrorBorrar(err.message);
-      }
     }
   }
 
@@ -60,7 +55,11 @@ function Usuarios() {
       {error !== '' && <MensajeError>{error}</MensajeError>}
       {errorBorrar !== '' && <MensajeError>{errorBorrar}</MensajeError>}
       {!cargando && datos && datos.count === 0 && (
-        <p>No se encontraron usuarios</p>
+        <p>
+          {textoBuscado !== ''
+            ? 'No hay usuarios que coincidan con «' + textoBuscado + '»'
+            : 'Todavía no hay usuarios registrados'}
+        </p>
       )}
       {!cargando && datos && datos.count > 0 && (
         <>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
+import { useEnviar } from '../hooks/useEnviar';
 import type { RespuestaUsuario } from '../types';
 import {
   Titulo,
@@ -22,7 +23,7 @@ function UsuarioFormulario() {
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('user');
   const [error, setError] = useState('');
-  const [enviando, setEnviando] = useState(false);
+  const { enviar: guardar, enviando, error: errorEnvio } = useEnviar();
   const [cargando, setCargando] = useState(false);
 
   useEffect(() => {
@@ -30,9 +31,11 @@ function UsuarioFormulario() {
       return;
     }
 
+    const controlador = new AbortController();
+
     setCargando(true);
 
-    api('/users/' + id)
+    api('/users/' + id, { signal: controlador.signal })
       .then((respuesta: RespuestaUsuario) => {
         const usuario = respuesta.data;
         setNombre(usuario.nombre);
@@ -40,8 +43,18 @@ function UsuarioFormulario() {
         setEmail(usuario.email);
         setRole(usuario.role);
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setCargando(false));
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          setError(err.message);
+        }
+      })
+      .finally(() => {
+        if (!controlador.signal.aborted) {
+          setCargando(false);
+        }
+      });
+
+    return () => controlador.abort();
   }, [id]);
 
   async function enviar(e: FormEvent) {
@@ -57,33 +70,19 @@ function UsuarioFormulario() {
       return;
     }
 
-    if (enviando) {
-      return;
-    }
-
-    setEnviando(true);
     setError('');
 
-    try {
-      if (id) {
-        await api('/users/' + id, {
-          method: 'PUT',
-          body: JSON.stringify({ nombre, username, email, role }),
+    const correcto = id
+      ? await guardar('/users/' + id, 'PUT', { nombre, username, email, role })
+      : await guardar('/auth/register', 'POST', {
+          nombre,
+          username,
+          email,
+          password,
         });
-      } else {
-        await api('/auth/register', {
-          method: 'POST',
-          body: JSON.stringify({ nombre, username, email, password }),
-        });
-      }
 
+    if (correcto) {
       navigate('/usuarios');
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-    } finally {
-      setEnviando(false);
     }
   }
 
@@ -130,7 +129,9 @@ function UsuarioFormulario() {
             </Selector>
           </Etiqueta>
         )}
-        {error !== '' && <TextoError>{error}</TextoError>}
+        {(error !== '' || errorEnvio !== '') && (
+          <TextoError>{error || errorEnvio}</TextoError>
+        )}
         <Boton type="submit" disabled={enviando}>
           {enviando ? 'Guardando...' : 'Guardar'}
         </Boton>

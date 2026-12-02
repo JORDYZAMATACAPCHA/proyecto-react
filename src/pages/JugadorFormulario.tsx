@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useGet } from '../hooks/useGet';
 import { api } from '../services/api';
+import { useEnviar } from '../hooks/useEnviar';
 import type { RespuestaEquipos, RespuestaJugador } from '../types';
 import {
   Titulo,
@@ -33,7 +34,7 @@ function JugadorFormulario() {
   const [hero, setHero] = useState('');
   const [team, setTeam] = useState('');
   const [error, setError] = useState('');
-  const [enviando, setEnviando] = useState(false);
+  const { enviar: guardar, enviando, error: errorEnvio } = useEnviar();
   const [cargando, setCargando] = useState(false);
 
   useEffect(() => {
@@ -41,9 +42,11 @@ function JugadorFormulario() {
       return;
     }
 
+    const controlador = new AbortController();
+
     setCargando(true);
 
-    api('/players/' + id)
+    api('/players/' + id, { signal: controlador.signal })
       .then((respuesta: RespuestaJugador) => {
         const jugador = respuesta.data;
         setNickname(jugador.nickname);
@@ -55,8 +58,18 @@ function JugadorFormulario() {
           setTeam(jugador.team._id);
         }
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setCargando(false));
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          setError(err.message);
+        }
+      })
+      .finally(() => {
+        if (!controlador.signal.aborted) {
+          setCargando(false);
+        }
+      });
+
+    return () => controlador.abort();
   }, [id]);
 
   async function enviar(e: FormEvent) {
@@ -74,36 +87,23 @@ function JugadorFormulario() {
       return;
     }
 
-    if (enviando) {
-      return;
-    }
-
-    setEnviando(true);
     setError('');
 
-    try {
-      const cuerpo = JSON.stringify({
-        nickname,
-        name,
-        age: Number(age),
-        position,
-        hero,
-        team,
-      });
+    const cuerpo = {
+      nickname,
+      name,
+      age: Number(age),
+      position,
+      hero,
+      team,
+    };
 
-      if (id) {
-        await api('/players/' + id, { method: 'PUT', body: cuerpo });
-      } else {
-        await api('/players', { method: 'POST', body: cuerpo });
-      }
+    const correcto = id
+      ? await guardar('/players/' + id, 'PUT', cuerpo)
+      : await guardar('/players', 'POST', cuerpo);
 
+    if (correcto) {
       navigate('/jugadores');
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-    } finally {
-      setEnviando(false);
     }
   }
 
@@ -157,7 +157,9 @@ function JugadorFormulario() {
             ))}
           </Selector>
         </Etiqueta>
-        {error !== '' && <TextoError>{error}</TextoError>}
+        {(error !== '' || errorEnvio !== '') && (
+          <TextoError>{error || errorEnvio}</TextoError>
+        )}
         <Boton type="submit" disabled={enviando}>
           {enviando ? 'Guardando...' : 'Guardar'}
         </Boton>

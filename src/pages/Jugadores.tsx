@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGet } from '../hooks/useGet';
 import { useDebounce } from '../hooks/useDebounce';
-import { api } from '../services/api';
+import { useEnviar } from '../hooks/useEnviar';
 import type { RespuestaJugadores, Jugador } from '../types';
 import {
   Titulo,
@@ -14,7 +14,7 @@ import {
 
 function Jugadores() {
   const [busqueda, setBusqueda] = useState('');
-  const [errorBorrar, setErrorBorrar] = useState('');
+  const { enviar, error: errorBorrar } = useEnviar();
   const textoBuscado = useDebounce(busqueda, 400);
 
   let ruta = '/players';
@@ -34,15 +34,10 @@ function Jugadores() {
       return;
     }
 
-    setErrorBorrar('');
+    const correcto = await enviar('/players/' + jugador._id, 'DELETE');
 
-    try {
-      await api('/players/' + jugador._id, { method: 'DELETE' });
+    if (correcto) {
       recargar();
-    } catch (err) {
-      if (err instanceof Error) {
-        setErrorBorrar(err.message);
-      }
     }
   }
 
@@ -59,8 +54,11 @@ function Jugadores() {
       {error !== '' && <MensajeError>{error}</MensajeError>}
       {errorBorrar !== '' && <MensajeError>{errorBorrar}</MensajeError>}
       {!cargando && datos && datos.count === 0 && (
-        <p>No se encontraron jugadores</p>
-      )}
+        <p>
+          {textoBuscado !== ''
+            ? 'No hay jugadores que coincidan con «' + textoBuscado + '»'
+            : 'Todavía no hay jugadores registrados'}
+        </p>)}
       {!cargando && datos && datos.count > 0 && (
         <>
           <p>

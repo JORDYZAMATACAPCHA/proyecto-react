@@ -4,7 +4,12 @@ import { NavLink } from 'react-router-dom';
 export const Lateral = styled.nav`
   background: ${(props) => props.theme.colors.card};
   width: 200px;
-  min-height: 100vh;
+  height: 100vh;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   padding: ${(props) => props.theme.spacing.medium};
   display: flex;
   flex-direction: column;
