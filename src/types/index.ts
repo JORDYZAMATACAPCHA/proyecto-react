@@ -61,3 +61,7 @@ export interface RespuestaUsuarios {
 export interface RespuestaUsuario {
   data: Usuario;
 }
+
+export interface RespuestaTotal {
+  count: number;
+}

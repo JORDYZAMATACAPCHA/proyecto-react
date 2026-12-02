@@ -1,75 +1,41 @@
-# React + TypeScript + Vite
+# Proyecto Jordy
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web para administrar jugadores, equipos de Dota2 y usuarios registrados con acceso a ver los jugadores o equipos. Está hecha con React, TypeScript y Emotion, y se conecta al backend dota-apiFIN.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Cómo instalarlo y ejecutarlo
 
 ```
+npm install
+npm run dev
+```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Se abre en http://localhost:5173
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Variables de entorno
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Copiar el archivo `.env.example` y llamarlo `.env`. Solo tiene una variable:
 
 ```
+VITE_API_URL=/api
+```
+
+## Cómo conectarlo con el backend
+
+1. Encender el backend dota-apiFIN (`npm run dev`), que funciona en http://localhost:3000
+2. En el `.env` del backend, añadir http://localhost:5173 a `CORS_ORIGINS`
+3. Encender este proyecto con `npm run dev`
+
+Las peticiones a `/api` van al backend por el proxy de `vite.config.ts`.
+
+## Usuario de prueba
+
+Se crea con `npm run seed` en el backend. El correo es admin@dota.com y la contraseña es la de `ADMIN_PASSWORD` en el `.env` del backend.
+
+## Qué hace la aplicación
+
+- Iniciar y cerrar sesión (la sesión sigue al recargar la página)
+- Páginas privadas protegidas
+- Perfil del usuario
+- Jugadores, equipos y usuarios: ver, crear, editar y eliminar
+- Buscador con debounce
+- Página 404

@@ -1,1 +1,1 @@
-export * from './Equipos.styles';
+export * from './Jugadores.styles';
